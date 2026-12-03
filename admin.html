@@ -2712,7 +2712,7 @@ function render(){var root=$('.app');var fid=R.activeElement&&R.activeElement.id
  root.style.paddingBottom='20px';root.innerHTML=h;if(fid){var e=$('#'+fid);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}}
 function val(id){var e=$('#'+id);return e?e.value.trim():''}
 function done(msg){ST.err='';render();if(msg)toast(msg);return loadAll().then(function(){render()})}
-function fail(x){ST.err=tr(x.message);ST.busy=false;render()}
+function fail(x){ST.err=(x&&x.message==='role_link_mismatch')?'الحساب ده مش مسموح له بالتطبيق ده. سجّل دخول من الرابط بتاع دورك.':tr(x&&x.message);ST.busy=false;render()}
 function has(p){return ST.role==='admin'||(['manager','accountant','storekeeper','cashier','orderclerk'].indexOf(ST.role)>=0&&ST.prof&&(ST.prof.perms||[]).indexOf(p)>=0)}
 var A={tab:function(d){if(d.v==='users')loadUsers();if(d.v==='coup')loadCoup();if(d.v==='ofr')loadOfr();if(d.v==='rep')loadInv();ST.tab=d.v;ST.err='';ST.edit=null;render()},filt:function(d){ST.filt=d.v;render()},reload:function(){loadAll().then(function(){render();toast('تم التحديث')})},
  logout:function(){saveSess(null);ST.role=null;render()},
@@ -2895,7 +2895,7 @@ function vLogin0(){var up=MODE==='rep'&&ST.rup&&ACT;
 var ROLELINK=window.MK_ROLE_PWA?window.MK_ROLE_PWA.role:(new URLSearchParams(location.search)).get('role')||'';
 if(['admin','manager','accountant','storekeeper','cashier','orderclerk'].indexOf(ROLELINK)<0)ROLELINK='';
 function staffBase(role){return new URL(role+'/',document.baseURI).href}
-function roleGate(){var ok=MODE==='rep'?ST.role==='rep':(!ST.role?!ST.adminExists:['admin','manager','accountant','storekeeper','cashier','orderclerk'].indexOf(ST.role)>=0);if(ok&&MODE!=='rep'&&ROLELINK&&ST.role)ok=ST.role===ROLELINK||(window.MK_GUEST&&ROLELINK==='admin'&&ST.role==='manager');if(!ok){saveSess(null);ST.role=null;ST.prof=null;ST.err='الحساب ده مش مسموح له بالتطبيق ده. سجّل دخول من الرابط بتاع دورك.'}}
+function roleGate(){var ok=MODE==='rep'?ST.role==='rep':(!ST.role?!ST.adminExists:['admin','manager','accountant','storekeeper','cashier','orderclerk'].indexOf(ST.role)>=0);if(ok&&MODE!=='rep'&&ROLELINK&&ST.role)ok=ST.role===ROLELINK||(window.MK_GUEST&&ROLELINK==='admin'&&ST.role==='manager');if(!ok){saveSess(null);ST.role=null;ST.prof=null;throw new Error('role_link_mismatch')}}
 var loadRoleG=loadRole;loadRole=function(){return loadRoleG().then(roleGate)};
 function vSplash(){return '<div class="page" style="min-height:70vh;display:flex;align-items:center;justify-content:center"><div class="spl">'+pnLogo()+'<div class="mut" style="margin-top:8px;font-weight:700">اورفكس Orvix</div></div></div>'}
 function vWrong(){return head('غير مسموح')+'<div class="page"><div class="box"><p>'+(MODE==='rep'?(ST.err?esc(ST.err):'حسابك مش مفعّل كمندوب. لازم تفتح رابط الـ QR الخاص بالتفعيل من الإدارة أول مرة.'):'حساب المندوب بيفتح من رابط المندوب فقط.')+'</p><button class="btn ghost" data-a="logout">تسجيل الخروج</button></div></div>'}
