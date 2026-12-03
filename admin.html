@@ -2623,7 +2623,7 @@ function saveSess(s){ST.sess=s;if(s)store.set('mk_asess',JSON.stringify(s));else
 function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;$('.app').appendChild(d);setTimeout(function(){d.remove()},2200)}
 function rpc(f,b){if(/^(post_(sale|return|purchase)|edit_(sale|purchase))$/.test(f))b={p:b};return api('/rest/v1/rpc/'+f,{method:'POST',body:b||{}})}
 function loadRole0(){return api('/rest/v1/profiles?select=*&id=eq.'+ST.sess.user.id).then(function(r){ST.prof=r&&r[0]||null;ST.role=ST.prof?ST.prof.role:null})}
-function loadAll(){var p=[];
+function loadAll(){var p=[];if(!ST.sess)return Promise.resolve();
  if(ST.role==='rep'||has('orders'))p.push(api('/rest/v1/orders?select=*&order=created_at.desc&limit=100').then(function(r){ST.orders=r||[]}));
  if(ST.role!=='rep'){
   if(has('products')||has('inventory')||has('orders'))p.push(api('/rest/v1/products?select=*&order=cat,name').then(function(r){ST.prods=r||[]}));
@@ -2895,7 +2895,7 @@ function vLogin0(){var up=MODE==='rep'&&ST.rup&&ACT;
 var ROLELINK=window.MK_ROLE_PWA?window.MK_ROLE_PWA.role:(new URLSearchParams(location.search)).get('role')||'';
 if(['admin','manager','accountant','storekeeper','cashier','orderclerk'].indexOf(ROLELINK)<0)ROLELINK='';
 function staffBase(role){return new URL(role+'/',document.baseURI).href}
-function roleGate(){var ok=MODE==='rep'?ST.role==='rep':(!ST.role?!ST.adminExists:['admin','manager','accountant','storekeeper','cashier','orderclerk'].indexOf(ST.role)>=0);if(ok&&MODE!=='rep'&&ROLELINK&&ST.role)ok=ST.role===ROLELINK||(window.MK_GUEST&&ROLELINK==='admin'&&ST.role==='manager');if(!ok){saveSess(null);ST.role=null;ST.prof=null}}
+function roleGate(){var ok=MODE==='rep'?ST.role==='rep':(!ST.role?!ST.adminExists:['admin','manager','accountant','storekeeper','cashier','orderclerk'].indexOf(ST.role)>=0);if(ok&&MODE!=='rep'&&ROLELINK&&ST.role)ok=ST.role===ROLELINK||(window.MK_GUEST&&ROLELINK==='admin'&&ST.role==='manager');if(!ok){saveSess(null);ST.role=null;ST.prof=null;ST.err='الحساب ده مش مسموح له بالتطبيق ده. سجّل دخول من الرابط بتاع دورك.'}}
 var loadRoleG=loadRole;loadRole=function(){return loadRoleG().then(roleGate)};
 function vSplash(){return '<div class="page" style="min-height:70vh;display:flex;align-items:center;justify-content:center"><div class="spl">'+pnLogo()+'<div class="mut" style="margin-top:8px;font-weight:700">اورفكس Orvix</div></div></div>'}
 function vWrong(){return head('غير مسموح')+'<div class="page"><div class="box"><p>'+(MODE==='rep'?(ST.err?esc(ST.err):'حسابك مش مفعّل كمندوب. لازم تفتح رابط الـ QR الخاص بالتفعيل من الإدارة أول مرة.'):'حساب المندوب بيفتح من رابط المندوب فقط.')+'</p><button class="btn ghost" data-a="logout">تسجيل الخروج</button></div></div>'}
